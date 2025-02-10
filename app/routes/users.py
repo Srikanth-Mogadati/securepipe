@@ -39,3 +39,12 @@ def delete_user(user_id):
     user.is_active = False
     db.session.commit()
     return jsonify({'message': 'User deactivated'}), 200
+
+@users_bp.route('/users/search', methods=['GET'])
+def search_user():
+    username = request.args.get('username', '')
+    from app.database.db import db
+    # Bandit B608: SQL injection risk
+    query = "SELECT * FROM user WHERE username = '" + username + "'"
+    result = db.session.execute(query)
+    return jsonify([dict(r) for r in result]), 200
